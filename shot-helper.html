@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>shot helper</title>
+<h1>Canvas screenshots</h1><div id="links"></div>
+<iframe id="f" width="1300" height="900"></iframe>
+<script>
+const shots=[['cover','1-cover.png'],['beach','2-beach.png'],['clear','3-clear.png']];
+let i=0;const f=document.getElementById('f');
+function next(){
+  if(i>=shots.length){document.title='ALL READY';return;}
+  const s=shots[i][0],name=shots[i][1];
+  f.onload=function(){
+    setTimeout(function(){
+      const c=f.contentDocument.getElementById('game');
+      const url=c.toDataURL('image/png');
+      const a=document.createElement('a');
+      a.href=url;a.download=name;
+      a.textContent='DOWNLOAD '+name+' '+c.width+'x'+c.height+' approx '+Math.round((url.length-22)*3/4)+' bytes';
+      a.style.display='block';a.style.fontSize='32px';a.style.margin='12px';
+      document.getElementById('links').appendChild(a);
+      i++;next();
+    },1800);
+  };
+  f.src='game/index.html?shot='+s;
+}
+next();
+</script>
