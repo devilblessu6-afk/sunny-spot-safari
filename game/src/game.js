@@ -253,7 +253,7 @@ function drawScene(now) {
 }
 
 function drawOverlay(lines, button) {
-  ctx.fillStyle = "rgba(255,247,214,.88)";
+  ctx.fillStyle = "rgba(255,247,214,.55)";
   ctx.fillRect(0, 0, W, H);
   const cardW = 760;
   const cardH = 150 + lines.length * 64;
