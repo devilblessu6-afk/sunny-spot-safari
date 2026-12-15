@@ -2,7 +2,7 @@
 <h1>Canvas screenshots</h1><div id="links"></div>
 <iframe id="f" width="1300" height="900"></iframe>
 <script>
-const shots=[['cover','1-cover.png'],['beach','2-beach.png'],['clear','3-clear.png']];
+const shots=[['cover','1-cover.jpg'],['beach','2-beach.jpg'],['clear','3-clear.jpg']];
 let i=0;const f=document.getElementById('f');
 function next(){
   if(i>=shots.length){document.title='ALL READY';return;}
@@ -10,10 +10,12 @@ function next(){
   f.onload=function(){
     setTimeout(function(){
       const c=f.contentDocument.getElementById('game');
-      const url=c.toDataURL('image/png');
+      let url=c.toDataURL('image/jpeg',0.82);
+      let bytes=Math.round((url.length-url.indexOf(',')-1)*3/4);
+      if(bytes>262144){url=c.toDataURL('image/jpeg',0.7);bytes=Math.round((url.length-url.indexOf(',')-1)*3/4);}
       const a=document.createElement('a');
       a.href=url;a.download=name;
-      a.textContent='DOWNLOAD '+name+' '+c.width+'x'+c.height+' approx '+Math.round((url.length-22)*3/4)+' bytes';
+      a.textContent='DOWNLOAD '+name+' '+c.width+'x'+c.height+' approx '+bytes+' bytes';
       a.style.display='block';a.style.fontSize='32px';a.style.margin='12px';
       document.getElementById('links').appendChild(a);
       i++;next();
