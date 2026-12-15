@@ -191,7 +191,7 @@ function drawHud() {
   bigText(`SCORE ${state.score}`, W - 24, 40, 38, "#7c2d12", "right");
   const secs = Math.ceil(state.timeLeft);
   const urgent = secs <= 15 && state.screen === "playing";
-  bigText(`⏰ ${secs}s`, W - 24, 86, 32, urgent ? "#dc2626" : "#b34a00", "right");
+  bigText(`TIME ${secs}s`, W - 24, 86, 32, urgent ? "#dc2626" : "#b34a00", "right");
 
   // Time bar under the HUD, draining from green to red.
   const frac = Math.max(0, state.timeLeft / level().time);
@@ -202,12 +202,9 @@ function drawHud() {
   ctx.fillStyle = frac > 0.35 ? "#22c55e" : frac > 0.15 ? "#f59e0b" : "#ef4444";
   ctx.fill();
 
-  if (state.combo >= 2) {
-    bigText(`🔥 COMBO x${state.combo}`, W / 2, 140, 30, "#ea580c");
-  }
-  bigText(`💡 x${state.hintsLeft}`, 92, H - 26, 30, "#b45309");
+  bigText(`HINT x${state.hintsLeft}`, 92, H - 26, 30, "#b45309");
   bigText("click a difference in either picture!", W / 2, H - 26, 26, "#92400e");
-  bigText(`✗ ${state.mistakes}`, W - 70, H - 26, 30, "#dc2626");
+  bigText(`MISS x${state.mistakes}`, W - 70, H - 26, 30, "#dc2626");
 }
 
 function drawScene(now) {
@@ -219,8 +216,21 @@ function drawScene(now) {
   ctx.translate(shake, 0);
   drawPanel(ctx, LEFT, level(), "left");
   drawPanel(ctx, RIGHT, level(), "right");
-  bigText("ORIGINAL", LEFT.x + 92, LEFT.y + 30, 26, "#ffffff", "left");
-  bigText("SPOT IT!", RIGHT.x + RIGHT.w - 92, RIGHT.y + 30, 26, "#ffffff", "right");
+  for (const [label, cx] of [["ORIGINAL", LEFT.x + 104], ["SPOT IT!", RIGHT.x + RIGHT.w - 104]]) {
+    roundRect(ctx, cx - 92, LEFT.y + 12, 184, 42, 21);
+    ctx.fillStyle = "rgba(124,45,18,.82)";
+    ctx.fill();
+    bigText(label, cx, LEFT.y + 34, 26, "#ffffff");
+  }
+  if (state.combo >= 2) {
+    roundRect(ctx, W / 2 - 130, 132, 260, 48, 24);
+    ctx.fillStyle = "#ea580c";
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    bigText(`COMBO x${state.combo}`, W / 2, 157, 32, "#ffffff");
+  }
 
   const pulse = now / 300;
   state.found.forEach((index) => {
@@ -269,30 +279,30 @@ function draw(now) {
   drawScene(now);
   if (state.screen === "title") {
     drawOverlay([
-      { text: "☀ SUNNY SPOT SAFARI ☀", size: 52, colour: "#e0651f" },
+      { text: "SUNNY SPOT SAFARI", size: 52, colour: "#e0651f" },
       { text: "Two twin pictures. Spot every difference!", size: 34 },
       { text: "6 sunny scenes · combos · hints · beat the clock", size: 30, colour: "#b45309" },
-    ], "▶ START PLAYING");
+    ], "START PLAYING");
   } else if (state.screen === "paused") {
-    drawOverlay([{ text: "⏸ PAUSED", size: 56, colour: "#e0651f" }], "▶ KEEP SPOTTING");
+    drawOverlay([{ text: "PAUSED", size: 56, colour: "#e0651f" }], "KEEP SPOTTING");
   } else if (state.screen === "clear") {
     const stars = "★★★".slice(0, starsEarned()) + "☆☆☆".slice(0, 3 - starsEarned());
     drawOverlay([
       { text: `${level().name} CLEAR!`, size: 52, colour: "#166534" },
       { text: stars, size: 64, colour: "#f59e0b" },
       { text: `Score ${state.score} · time bonus added`, size: 34 },
-    ], "▶ NEXT PICTURE");
+    ], "NEXT PICTURE");
   } else if (state.screen === "over") {
     drawOverlay([
-      { text: "⏰ TIME UP!", size: 56, colour: "#dc2626" },
+      { text: "TIME UP!", size: 56, colour: "#dc2626" },
       { text: `You found ${state.found.size} of ${level().diffs.length} differences`, size: 36 },
-    ], "↻ TRY AGAIN");
+    ], "TRY AGAIN");
   } else if (state.screen === "victory") {
     drawOverlay([
-      { text: "🏆 SAFARI COMPLETE! 🏆", size: 52, colour: "#166534" },
+      { text: "SAFARI COMPLETE!", size: 52, colour: "#166534" },
       { text: `Final score ${state.score}`, size: 44, colour: "#e0651f" },
       { text: `Best combo x${state.bestCombo} — eagle eyes!`, size: 32 },
-    ], "▶ PLAY AGAIN");
+    ], "PLAY AGAIN");
   }
 }
 
